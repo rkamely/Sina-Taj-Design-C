@@ -168,11 +168,11 @@
     "page": "https://commons.wikimedia.org/wiki/File:Willow_at_Douglas_Park_-_panoramio.jpg"
   },
   "Downtown": {
-    "src": "/media/vancouver-skyline.jpg",
-    "alt": "Downtown Vancouver skyline viewed from Stanley Park",
-    "author": "kennymatic",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-    "page": "https://commons.wikimedia.org/wiki/File:Skyline_ofVancouver.jpg"
+    "src": "/media/vancouver-west-end.webp",
+    "alt": "English Bay waterfront on Vancouver’s downtown peninsula",
+    "author": "Darren G. Stone",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:English_Bay_First_Beach.jpg"
   }
 }

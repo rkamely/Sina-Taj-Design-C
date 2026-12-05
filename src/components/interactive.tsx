@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { site, navigation, properties, developments } from "../config";
+import { Children, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { site, navigation, properties, developments, exampleReviews } from "../config";
 import { Brand } from "./brand";
 import { Media } from "./media";
-import { NeighbourhoodOutline, neighbourhoods } from "./vancouver-market";
+import { neighbourhoods } from "./vancouver-market";
 
 const emptyFilters = {
   location: "", types: [] as string[], rooms: "",
@@ -244,19 +244,103 @@ export function Search() {
   </form>;
 }
 
-function Carousel({ children, label }: { children: ReactNode; label: string }) {
+function Carousel({ children, label, autoplay = false, railId }: { children: ReactNode; label: string; autoplay?: boolean; railId?: string }) {
   const rail = useRef<HTMLDivElement>(null);
-  function move(direction: number) {
-    const first = rail.current?.firstElementChild;
-    if (first) rail.current?.scrollBy({ left: direction * (first.getBoundingClientRect().width + 20) });
+  const copies = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [loop, setLoop] = useState(false);
+  const cardCount = Children.count(children);
+
+  function cardStep(track: HTMLDivElement) {
+    const first = track.firstElementChild;
+    return first ? first.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0) : 0;
   }
+
+  function loopDistance(track: HTMLDivElement) {
+    const first = track.firstElementChild;
+    const duplicate = copies.current?.firstElementChild;
+    return first && duplicate ? duplicate.getBoundingClientRect().left - first.getBoundingClientRect().left : 0;
+  }
+
+  function move(direction: number) {
+    const track = rail.current;
+    if (!track) return;
+    if (direction < 0 && track.scrollLeft < 1 && loop) {
+      track.scrollTo({ left: loopDistance(track), behavior: "instant" });
+    }
+    track.scrollBy({ left: direction * cardStep(track) });
+  }
+
+  useEffect(() => {
+    const track = rail.current;
+    if (!track || !autoplay) {
+      setLoop(false);
+      return;
+    }
+    const measure = () => {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      setLoop(cardStep(track) * cardCount - gap > track.clientWidth + 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [autoplay, cardCount]);
+
+  useEffect(() => {
+    const track = rail.current;
+    if (!track || !loop) return;
+    let settleTimer: number | undefined;
+    function rebase() {
+      if (!track) return;
+      const distance = loopDistance(track);
+      if (distance > 0 && track.scrollLeft >= distance - 1) {
+        track.scrollTo({ left: Math.max(0, track.scrollLeft - distance), behavior: "instant" });
+      }
+    }
+    const onScroll = () => {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(rebase, 140);
+    };
+    track.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      track.removeEventListener("scroll", onScroll);
+      window.clearTimeout(settleTimer);
+    };
+  }, [loop]);
+
+  useEffect(() => {
+    const track = rail.current;
+    if (!track || !loop || paused) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearInterval(timer);
+      if (!entry.isIntersecting) return;
+      timer = window.setInterval(() => {
+        if (document.hidden || reduced.matches || track.matches(":focus-within")) return;
+        move(1);
+      }, 2000);
+    }, { threshold: .35 });
+    observer.observe(track);
+    return () => { observer.disconnect(); window.clearInterval(timer); };
+  }, [loop, paused]);
+
   return <div className="carousel">
-    <div className="rail" ref={rail} aria-label={label} tabIndex={0}>{children}</div>
-    <div className="carousel-controls"><button type="button" aria-label={"Previous " + label} onClick={() => move(-1)}>‹</button><button type="button" aria-label={"Next " + label} onClick={() => move(1)}>›</button></div>
+    <div className="rail" id={railId} ref={rail} aria-label={label} tabIndex={0}>
+      {children}
+      {loop && <div ref={copies} className="carousel-loop-copy" aria-hidden="true" inert>{children}</div>}
+    </div>
+    <div className="carousel-controls">
+      {loop && <button className="carousel-autoplay" type="button" aria-label={paused ? "Play property slideshow" : "Pause property slideshow"}
+        onClick={() => setPaused(!paused)}>{paused ? "▶" : "Ⅱ"}</button>}
+      <button type="button" aria-label={"Previous " + label} onClick={() => move(-1)}>‹</button>
+      <button type="button" aria-label={"Next " + label} onClick={() => move(1)}>›</button>
+    </div>
   </div>;
 }
 
-function FeaturedProperty({ property: p }: { property: typeof properties[number] }) {
+function useCardReveal() {
   const card = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -287,6 +371,11 @@ function FeaturedProperty({ property: p }: { property: typeof properties[number]
     };
   }, []);
 
+  return card;
+}
+
+function FeaturedProperty({ property: p }: { property: typeof properties[number] }) {
+  const card = useCardReveal();
   return <article ref={card} className="card featured-card">
     <div className="card-image"><Media name={p.image} sizes="(max-width: 700px) 85vw, 33vw" /><span>{p.type}</span></div>
     <div className="card-copy"><p className="eyebrow">{p.location} · Vancouver</p><h3>{p.title}</h3>
@@ -310,16 +399,71 @@ export function PropertyCarousel() {
   const filtered = Object.values(filters).some((value) => Array.isArray(value) ? value.length > 0 : Boolean(value));
   return <>
     {filtered && <p className="result-info" role="status">{selected.length} matching examples <button type="button" onClick={() => { setFilters(emptyFilters); window.dispatchEvent(new Event("clear-property-search")); }}>Clear filters</button></p>}
-    {selected.length ? <Carousel label="properties">{selected.map((p) =>
+    {selected.length ? <Carousel label="properties" autoplay={selected.length > 1}>{selected.map((p) =>
       <FeaturedProperty property={p} key={p.title} />)}</Carousel> : <p className="empty">No examples match these filters. <a href="#contact">Discuss your property search.</a></p>}
   </>;
 }
 
+function DevelopmentCard({ project }: { project: typeof developments[number] }) {
+  const card = useCardReveal();
+  return <article className="card featured-card development-card" ref={card}>
+    <div className="card-image"><Media name={project.image} sizes="(max-width: 700px) 90vw, 72vw" /></div>
+    <div className="card-copy development-info">
+      <div className="development-info-main">
+        <div><p className="eyebrow">{project.location} · Vancouver</p><h3>{project.title}</h3></div>
+        <EnquiryButton className="round-action">Ask <span className="sr-only">about {project.title}</span></EnquiryButton>
+      </div>
+      <div className="development-specs">
+        <span>{project.status}<small>Status</small></span><span>{project.bedrooms}<small>Bedrooms</small></span>
+        <span>{cad.format(project.price)}<small>Example price from</small></span>
+      </div>
+    </div>
+  </article>;
+}
+
 export function DevelopmentCarousel() {
-  return <Carousel label="projects">{developments.map((p) => <article className="card" key={p.title}>
-    <div className="card-image"><NeighbourhoodOutline name={p.location} /><span>Example project</span></div>
-    <div className="card-copy"><p className="eyebrow">{p.location}</p><h3>{p.title}</h3><a href="#contact">Discuss new developments</a></div>
-  </article>)}</Carousel>;
+  return <Carousel label="projects" railId="project-slides">{developments.map((project) =>
+    <DevelopmentCard project={project} key={project.image} />)}</Carousel>;
+}
+
+function ReviewStars({ rating }: { rating: number }) {
+  return <span className="review-stars" aria-label={rating + " out of 5 stars"}>
+    <span aria-hidden="true">{"★".repeat(Math.round(rating))}<span className="review-stars-empty">{"★".repeat(5 - Math.round(rating))}</span></span>
+  </span>;
+}
+
+function ReviewCard({ review }: { review: typeof exampleReviews[number] }) {
+  return <article className="review-card">
+    <span className="review-quote-icon" aria-hidden="true">“</span>
+    <ReviewStars rating={review.rating} />
+    <blockquote>{review.quote}</blockquote>
+    <footer><span className="review-avatar" aria-hidden="true">{review.name.split(" ").map((word) => word[0]).join("")}</span>
+      <div><strong>{review.name}</strong><small>{review.date}</small></div>
+      <span className="review-google" aria-hidden="true">G</span>
+    </footer>
+  </article>;
+}
+
+export function Reviews() {
+  const all = useRef<HTMLDialogElement>(null);
+  const rating = exampleReviews.reduce((sum, review) => sum + review.rating, 0) / exampleReviews.length;
+  return <section className="section reviews" id="reviews"><div className="wrap">
+    <div className="reviews-heading" data-reveal>
+      <div><p className="eyebrow">Google Reviews · Sample data</p><h2>What people <strong>say about us</strong></h2></div>
+      <div className="reviews-summary">
+        <span className="review-google" aria-hidden="true">G</span><strong className="reviews-rating">{rating.toFixed(1)}</strong>
+        <div><ReviewStars rating={rating} /><p>{exampleReviews.length} example reviews</p></div>
+      </div>
+      <button className="button outline" type="button" onClick={() => all.current?.showModal()}>All reviews</button>
+    </div>
+    <Carousel label="reviews">{exampleReviews.map((review) => <ReviewCard key={review.name} review={review} />)}</Carousel>
+    <dialog ref={all} className="contact-dialog reviews-dialog" aria-labelledby="all-reviews-title">
+      <form method="dialog"><button className="dialog-close" aria-label="Close reviews">×</button></form>
+      <p className="eyebrow">Google Reviews · Sample data</p>
+      <h2 id="all-reviews-title">All example reviews</h2>
+      <div className="review-dialog-grid">{exampleReviews.map((review) => <ReviewCard key={review.name} review={review} />)}</div>
+    </dialog>
+  </div></section>;
 }
 
 export function Contact() {

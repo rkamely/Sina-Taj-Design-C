@@ -1,7 +1,8 @@
+import { ServicesScene } from "../components/services-scene";
 import { Brand } from "../components/brand";
 import { Media } from "../components/media";
 import { Motion } from "../components/motion";
-import { Contact, DevelopmentCarousel, EnquiryButton, Header, PropertyCarousel, Search } from "../components/interactive";
+import { Contact, DevelopmentCarousel, EnquiryButton, Header, PropertyCarousel, Reviews, Search } from "../components/interactive";
 import { site } from "../config";
 import { VancouverMarket } from "../components/vancouver-market";
 
@@ -33,17 +34,17 @@ function PrivateProperties() {
 }
 
 function Services() {
-  return <section className="section services" id="services"><div className="wrap split">
-    <div className="split-copy" data-reveal><p className="eyebrow">Services</p><h2>There’s a lot to consider.<br /><strong>Start with one conversation.</strong></h2>
-      <p>Buying or selling can involve a valuation, financing and legal questions. Start by identifying the decisions you need to make and the specialists you may want to consult.</p>
-      <EnquiryButton>Discuss your next move</EnquiryButton>
-      <div className="service-list">
-        <details><summary>Buying a property</summary><p>Clarify your priorities, compare options and prepare questions before a viewing.</p></details>
-        <details><summary>Selling a property</summary><p>Consider your timing, how to present the home and what information buyers will need.</p></details>
-        <details><summary>Exploring an investment</summary><p>Review the costs, local market and intended use before you make a decision.</p></details>
+  return <section className="section services" id="services"><div className="wrap">
+    <div className="services-heading">
+      <div data-reveal><p className="eyebrow">Services</p>
+        <h2>You don’t need to make seven phone calls.<br /><strong>Start with one conversation.</strong></h2>
+      </div>
+      <div className="services-lead" data-reveal>
+        <p>Buying or selling a home can involve a valuation, legal advice and a mortgage. We can talk through what you need, when you need it and which questions to ask each specialist.</p>
+        <EnquiryButton>Request a callback</EnquiryButton>
       </div>
     </div>
-    <div className="service-photo" data-reveal><Media name="services" alt="Sunlit apartment with documents and keys on a table" /></div>
+    <ServicesScene />
   </div></section>;
 }
 
@@ -52,7 +53,10 @@ function Closing() {
     <Media name="contact" alt="Living room overlooking the city at dusk" sizes="100vw" />
     <div className="closing-shade" />
     <div className="closing-copy wrap"><h2>My door<br /><strong>is open.</strong></h2><div><p>Buying, selling or exploring<br />your options?</p><EnquiryButton>Start a conversation</EnquiryButton></div></div>
-    <div className="door door-left" aria-hidden="true" /><div className="door door-right" aria-hidden="true" />
+    <div className="door door-left" aria-hidden="true"><span className="door-brand-mark" /></div>
+    <div className="door door-right" aria-hidden="true"><span className="door-brand-mark" /></div>
+    <span className="door-seam-glow" aria-hidden="true" />
+    <span className="closing-brand-static" aria-hidden="true" />
   </div></section>;
 }
 
@@ -73,7 +77,13 @@ export default function Home() {
       <section id="markets" className="section markets"><div className="wrap"><div className="section-head" data-reveal><h2>Markets <strong>to explore</strong></h2><p>Explore Vancouver’s 22 local areas and find a neighbourhood that fits.</p></div><VancouverMarket /></div></section>
       <section className="section" id="properties"><div className="wrap"><div className="section-head" data-reveal><h2>Featured <strong>properties</strong></h2><p>Sample homes and prices, shown with illustrative photography.</p></div><PropertyCarousel /></div></section>
       <Services />
-      <section className="section" id="projects"><div className="wrap"><div className="section-head" data-reveal><p className="eyebrow">New developments</p><h2>Tomorrow’s <strong>homes</strong></h2><p>Explore examples of new homes, from coastal communities to city residences.</p></div><DevelopmentCarousel /></div></section>
+      <section className="section developments" id="projects"><div className="wrap">
+        <div className="section-head development-heading" data-reveal>
+          <div><p className="eyebrow">New developments</p><h2>Tomorrow’s <strong>homes</strong></h2><p>Explore example Vancouver developments, shown with illustrative photography.</p></div>
+          <a className="button outline" href="#project-slides">Browse projects</a>
+        </div><DevelopmentCarousel />
+      </div></section>
+      <Reviews />
       <section className="section about" id="about"><div className="wrap" data-reveal><p className="eyebrow">About</p><h2>Meet <strong>{site.name}</strong></h2><p>Start with an honest conversation about the kind of home you want, what you’re comfortable spending and what you need to know before making an offer.</p><EnquiryButton className="button outline">Get in touch</EnquiryButton></div></section>
       <Closing />
     </main>

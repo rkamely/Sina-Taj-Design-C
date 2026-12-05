@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { featuredNeighbourhoods } from "../config";
 import areas from "../vancouver-map.json";
 import photos from "../vancouver-photos.json";
@@ -10,6 +10,8 @@ const featured = Object.keys(featuredNeighbourhoods);
 const basics: Record<string, string> = featuredNeighbourhoods;
 
 export function VancouverMarket() {
+  const market = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
   const [active, setActive] = useState("Downtown");
   const [loaded, setLoaded] = useState("Downtown");
   const [previous, setPrevious] = useState("Downtown");
@@ -22,16 +24,38 @@ export function VancouverMarket() {
     setActive(name);
   }
 
+  const rotateNeighbourhood = useEffectEvent(() => {
+    if (document.hidden || market.current?.querySelector(":focus-visible")) return;
+
+    const alternatives = neighbourhoods.filter((name) => name !== active);
+    selectNeighbourhood(alternatives[Math.floor(Math.random() * alternatives.length)]);
+  });
+
+  useEffect(() => {
+    if (!market.current) return;
+
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(market.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+
+    const timer = window.setInterval(() => rotateNeighbourhood(), 3000);
+    return () => window.clearInterval(timer);
+  }, [active, visible]);
+
   const area = areas.find(({ name }) => name === active) ?? areas[0];
   const [x, y] = area.point;
-  return <div className="market" data-reveal>
+  return <div ref={market} className="market" data-reveal>
     <div className="market-photo">
       {previous !== active && <Image src={previousPhoto.src} alt="" className="market-photo-previous"
         fill sizes="(max-width: 800px) 100vw, 45vw" />}
-      <Image key={photo.src} src={photo.src} alt={photo.alt} className="market-photo-current"
-        data-ready={loaded === active} onLoad={() => setLoaded(active)}
+      <Image key={active} src={photo.src} alt={photo.alt} className="market-photo-current"
+        data-crossfade={previousPhoto.src !== photo.src} data-ready={loaded === active} onLoad={() => setLoaded(active)}
         fill sizes="(max-width: 800px) 100vw, 45vw" />
-      <div key={active} className="market-detail" aria-live="polite">
+      <div className="market-detail">
         <p>Vancouver · British Columbia</p>
         <h3>{active}</h3>
         {basics[active] && <p>{basics[active]}</p>}
@@ -64,11 +88,4 @@ export function VancouverMarket() {
       {photo.licenseUrl ? <a href={photo.licenseUrl}>{photo.license}</a> : <span>{photo.license}</span>}
     </div>
   </div>;
-}
-
-export function NeighbourhoodOutline({ name }: { name: string }) {
-  const area = areas.find((entry) => entry.name === name);
-  return area && <svg className="neighbourhood-outline" viewBox="0 0 720 470" aria-hidden="true">
-    {areas.map((entry) => <path key={entry.name} d={entry.path} data-active={entry === area} />)}
-  </svg>;
 }

@@ -1,5 +1,5 @@
 export const site = {
-  name: "Sina Tajbakhsh",
+  name: "Sina Tajbakhs",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
   description: "Personal real estate guidance for buying, selling and exploring your next move.",
@@ -24,10 +24,19 @@ export const properties = [
 ].map((property, index) => ({ ...property, image: "property" + index }));
 
 export const developments = [
-  { title: "Mid-rise homes near transit", location: "Mount Pleasant" },
-  { title: "Townhomes near neighbourhood shops", location: "Kerrisdale" },
-  { title: "Apartments near the waterfront", location: "Downtown" },
-  { title: "Infill townhomes", location: "Kitsilano" },
+  { title: "Mid-rise homes near transit", location: "Mount Pleasant", status: "Planning", bedrooms: "1–3", price: 799000 },
+  { title: "Townhomes near neighbourhood shops", location: "Kerrisdale", status: "Pre-sale", bedrooms: "2–4", price: 1289000 },
+  { title: "Apartments near the waterfront", location: "Downtown", status: "Pre-sale", bedrooms: "1–3", price: 949000 },
+  { title: "Infill townhomes", location: "Kitsilano", status: "Planning", bedrooms: "2–3", price: 1399000 },
+].map((project, index) => ({ ...project, image: "project" + index }));
+
+export const exampleReviews = [
+  { name: "Alex M.", date: "1 month ago", rating: 5, quote: "The neighbourhood comparisons helped us narrow down our search. We knew what to ask before we booked our first viewing." },
+  { name: "Priya S.", date: "2 months ago", rating: 5, quote: "It felt easy to ask questions, even when we were still figuring out our budget. Every conversation ended with a clear next step." },
+  { name: "Jordan L.", date: "3 months ago", rating: 5, quote: "We got a clearer idea of what to prepare before listing. The feedback on pricing and photos was practical and easy to act on." },
+  { name: "Taylor R.", date: "4 months ago", rating: 4, quote: "The advice on comparing condos was useful, especially what to look for in the documents and the monthly costs." },
+  { name: "Morgan C.", date: "5 months ago", rating: 5, quote: "We had a short visit to Vancouver. The shortlist gave us time to compare different streets and work out where we’d feel at home." },
+  { name: "Jamie K.", date: "6 months ago", rating: 5, quote: "We appreciated the time spent walking through the options before making a decision. The whole process felt more manageable." },
 ];
 
 export const navigation = [
