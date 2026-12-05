@@ -343,6 +343,25 @@ h1 strong,h2 strong{font-weight:600}
 .service-hotspots{position:absolute;inset:0}
 .service-hotspot{position:absolute;left:var(--service-x);top:var(--service-y);translate:-50% -50%;width:52px;height:52px;display:grid;place-items:center;border:1px solid #fff9;border-radius:50%;background:#fffcf9f2;box-shadow:0 6px 24px #25130730;transition:scale .3s,background .3s}
 .service-hotspot:hover,.service-hotspot[aria-selected=true]{scale:1.07;background:var(--gradient)}
+.service-hotspot::after{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border:1px solid #fff4d9;
+  border-radius:inherit;
+  box-shadow:0 0 8px #55382070;
+  opacity:.75;
+  pointer-events:none;
+}
+.service-hotspot:active{scale:.95}
+@media(prefers-reduced-motion:no-preference){
+  .service-hotspot::after{animation:service-hotspot-pulse 2.6s ease-out infinite}
+  .service-hotspot:nth-child(even)::after{animation-delay:-.65s}
+}
+@keyframes service-hotspot-pulse{
+  0%{transform:scale(.97);opacity:.85}
+  60%,100%{transform:scale(1.24);opacity:0}
+}
 .service-hotspot img{object-fit:contain}
 .service-detail{--service-card-width:clamp(290px,26.4vw,390px);position:absolute;z-index:2;width:var(--service-card-width);border:1px solid #fff6;border-radius:18px;background:#ffffffef;backdrop-filter:blur(16px);box-shadow:0 14px 40px #271b1726;padding:20px 24px 18px;left:clamp(14px,calc(var(--service-x) + 37px),calc(100% - var(--service-card-width) - 14px));top:clamp(14px,calc(var(--service-y) - 32px),calc(100% - 255px));transition:left .55s cubic-bezier(.22,1,.36,1),top .55s cubic-bezier(.22,1,.36,1)}
 .service-detail[data-side=left]{left:clamp(14px,calc(var(--service-x) - var(--service-card-width) - 40px),calc(100% - var(--service-card-width) - 14px))}
@@ -358,9 +377,14 @@ h1 strong,h2 strong{font-weight:600}
 @media(max-width:800px){
   .services-heading{grid-template-columns:1fr;gap:15px}
   .services-heading .eyebrow{margin-bottom:12px}
-  .service-frame{aspect-ratio:1.5;border-radius:18px}
+  .service-frame{aspect-ratio:1450 / 966;border-radius:18px}
   .service-frame>img{object-position:center}
-  .service-hotspot{top:var(--service-mobile-y);width:40px;height:40px}
+  /* Map desktop hotspot coordinates from the cropped frame back to the full image. */
+  .service-hotspot{
+    --desktop-image-fraction:calc(1450 / 966 / 2.25);
+    top:calc(55% * (1 - var(--desktop-image-fraction)) + var(--service-y) * var(--desktop-image-fraction));
+    width:clamp(34px,10vw,40px);height:clamp(34px,10vw,40px);
+  }
   .service-hotspot img{width:22px;height:22px}
   .service-detail,.service-detail[data-side],.service-detail[data-level]{position:relative;top:auto;left:auto;width:100%;margin-top:14px;background:#fff;padding:19px 20px;transition:none}
 }

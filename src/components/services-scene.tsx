@@ -5,13 +5,13 @@ import { EnquiryButton } from "./interactive";
 import { Media } from "./media";
 
 const services = [
-  { id: "ertek", label: "Valuation", title: "What price should you ask?", copy: "Start with comparable sales and the features that set your home apart. A valuation can help you choose an asking price before you list.", x: 83.3, y: 18.1, mobileY: 22 },
-  { id: "energ", label: "Energy performance", title: "How efficient is the home?", copy: "Review heating, insulation and past energy use. If you need a more detailed picture, ask what a home energy assessment would cover.", x: 36.5, y: 14.1, mobileY: 20 },
-  { id: "lakber", label: "Interior design", title: "Before the photos", copy: "Small changes to lighting, furniture and finishes can make rooms easier to photograph and help buyers understand how the space works.", x: 46.7, y: 29.4, mobileY: 28 },
-  { id: "kulfold", label: "Relocation guidance", title: "New to Vancouver?", copy: "Compare neighbourhoods around your commute, budget and daily routine. We can use those priorities to narrow the search before you book viewings.", x: 11.7, y: 16.2, mobileY: 21 },
-  { id: "jog", label: "Legal review", title: "What are you signing?", copy: "Make time to review the title, contract and closing terms with your legal adviser. Bring questions about conditions and deadlines before you commit.", x: 27.5, y: 81.8, mobileY: 53 },
-  { id: "hitel", label: "Mortgage planning", title: "How much can you borrow?", copy: "Discuss pre-approval, monthly costs and your down payment with a lender or mortgage broker before you set your search range.", x: 48.8, y: 84.7, mobileY: 55 },
-  { id: "felujit", label: "Renovation", title: "Planning to renovate?", copy: "Separate essential repairs from optional upgrades. Get estimates and check which permits or approvals you may need before you budget.", x: 70, y: 85.9, mobileY: 55 },
+  { id: "ertek", label: "Valuation", title: "What price should you ask?", copy: "Start with comparable sales and the features that set your home apart. A valuation can help you choose an asking price before you list.", x: 83.3, y: 18.1 },
+  { id: "energ", label: "Energy performance", title: "How efficient is the home?", copy: "Review heating, insulation and past energy use. If you need a more detailed picture, ask what a home energy assessment would cover.", x: 36.5, y: 14.1 },
+  { id: "lakber", label: "Interior design", title: "Before the photos", copy: "Small changes to lighting, furniture and finishes can make rooms easier to photograph and help buyers understand how the space works.", x: 46.7, y: 29.4 },
+  { id: "kulfold", label: "Relocation guidance", title: "New to Vancouver?", copy: "Compare neighbourhoods around your commute, budget and daily routine. We can use those priorities to narrow the search before you book viewings.", x: 11.7, y: 16.2 },
+  { id: "jog", label: "Legal review", title: "What are you signing?", copy: "Make time to review the title, contract and closing terms with your legal adviser. Bring questions about conditions and deadlines before you commit.", x: 27.5, y: 81.8 },
+  { id: "hitel", label: "Mortgage planning", title: "How much can you borrow?", copy: "Discuss pre-approval, monthly costs and your down payment with a lender or mortgage broker before you set your search range.", x: 48.8, y: 84.7 },
+  { id: "felujit", label: "Renovation", title: "Planning to renovate?", copy: "Separate essential repairs from optional upgrades. Get estimates and check which permits or approvals you may need before you budget.", x: 70, y: 85.9 },
 ] as const;
 
 export function ServicesScene() {
@@ -44,7 +44,7 @@ export function ServicesScene() {
           className="service-hotspot" type="button" role="tab" aria-label={item.label}
           aria-controls="service-detail" aria-selected={active === index} tabIndex={active === index ? 0 : -1}
           onClick={() => setActive(index)} onKeyDown={navigate}
-          style={{ "--service-x": item.x + "%", "--service-y": item.y + "%", "--service-mobile-y": item.mobileY + "%" } as CSSProperties}>
+          style={{ "--service-x": item.x + "%", "--service-y": item.y + "%" } as CSSProperties}>
           <Image src={"/media/service-" + item.id + ".png"} alt="" width={28} height={28} />
         </button>)}
       </div>
