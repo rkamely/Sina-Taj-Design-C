@@ -5,29 +5,29 @@ export const site = {
   description: "Personal real estate guidance for buying, selling and exploring your next move.",
 };
 
-export const markets = [
-  ["Hungary", "Budapest · Lake Balaton · Szombathely"],
-  ["Spain", "Costa del Sol · Alicante · Mallorca"],
-  ["Italy", "Tuscany · Lake Como · Milan"],
-  ["Emirates", "Dubai · Downtown · Marina"],
-  ["Indonesia", "Bali · Canggu · Ubud"],
-  ["Thailand", "Phuket · Bangkok · Koh Samui"],
-] as const;
+export const featuredNeighbourhoods = {
+  Downtown: "High-rise living near the waterfront and the city’s central business district.",
+  "West End": "Apartment living between English Bay and the downtown core.",
+  Kitsilano: "A west-side neighbourhood with beach access and shops along West 4th Avenue.",
+  "Mount Pleasant": "Apartments and character homes near Main Street and the False Creek flats.",
+  Fairview: "Hillside streets south of False Creek, near South Granville and Broadway.",
+  Kerrisdale: "Residential streets and a neighbourhood shopping district along West 41st Avenue.",
+};
 
 export const properties = [
-  { title: "Lakeside house with a private pool", region: "Hungary", location: "Balatonalmádi", type: "House", area: 220, rooms: 6, price: 1250000, waterfront: true },
-  { title: "Mediterranean home close to the sea", region: "Spain", location: "Torrevieja", type: "Apartment", area: 75, rooms: 4, price: 309000, waterfront: true },
-  { title: "A hillside residence with panoramic views", region: "Hungary", location: "Tihany", type: "House", area: 340, rooms: 9, price: 1360000, waterfront: true },
-  { title: "A spacious city apartment", region: "Hungary", location: "Budapest", type: "Apartment", area: 147, rooms: 4, price: 475000, waterfront: false },
-  { title: "Contemporary villa in a quiet setting", region: "Hungary", location: "Érd", type: "Villa", area: 260, rooms: 5, price: 850000, waterfront: false },
-  { title: "A historic house with room to reimagine", region: "Hungary", location: "Csepreg", type: "House", area: 1500, rooms: 12, price: 625000, waterfront: false },
+  { title: "Waterfront condo", location: "Downtown", type: "Condo", area: 920, rooms: 2, price: 1150000, waterfront: true },
+  { title: "One-bedroom condo near English Bay", location: "West End", type: "Condo", area: 650, rooms: 1, price: 685000, waterfront: false },
+  { title: "Detached home near the beach", location: "Kitsilano", type: "Detached house", area: 2380, rooms: 4, price: 2650000, waterfront: false },
+  { title: "Two-bedroom townhouse", location: "Mount Pleasant", type: "Townhouse", area: 1150, rooms: 2, price: 1195000, waterfront: false },
+  { title: "Two-bedroom condo overlooking False Creek", location: "Fairview", type: "Condo", area: 980, rooms: 2, price: 1060000, waterfront: true },
+  { title: "Detached family home", location: "Kerrisdale", type: "Detached house", area: 2950, rooms: 5, price: 2850000, waterfront: false },
 ].map((property, index) => ({ ...property, image: "property" + index }));
 
 export const developments = [
-  { title: "A Mediterranean residential community", location: "Torrevieja · Spain", image: "project0" },
-  { title: "Contemporary residences by the coast", location: "Spain", image: "project1" },
-  { title: "A new approach to city living", location: "Hungary", image: "project2" },
-  { title: "New homes with outdoor living", location: "International examples", image: "project3" },
+  { title: "Mid-rise homes near transit", location: "Mount Pleasant" },
+  { title: "Townhomes near neighbourhood shops", location: "Kerrisdale" },
+  { title: "Apartments near the waterfront", location: "Downtown" },
+  { title: "Infill townhomes", location: "Kitsilano" },
 ];
 
 export const navigation = [

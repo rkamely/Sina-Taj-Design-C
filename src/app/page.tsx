@@ -1,8 +1,9 @@
 import { Brand } from "../components/brand";
 import { Media } from "../components/media";
 import { Motion } from "../components/motion";
-import { Contact, DevelopmentCarousel, EnquiryButton, Header, MarketSelector, PropertyCarousel, Search } from "../components/interactive";
-import { markets, site } from "../config";
+import { Contact, DevelopmentCarousel, EnquiryButton, Header, PropertyCarousel, Search } from "../components/interactive";
+import { site } from "../config";
+import { VancouverMarket } from "../components/vancouver-market";
 
 function Hero() {
   return <section className="hero" aria-labelledby="hero-heading">
@@ -22,7 +23,12 @@ function PrivateProperties() {
       <p>Share what matters to you and we can discuss ways to look beyond publicly advertised properties. A clear brief gives a private search a useful starting point.</p>
       <EnquiryButton>Discuss a private search</EnquiryButton>
     </div>
-    <div className="private-photo" data-reveal><Media name="private" alt="Lakeside villa and pool" /><div className="photo-panel"><p className="eyebrow">Private enquiries</p><h3>Off-market</h3><p>For buyers and owners who prefer a discreet conversation.</p><EnquiryButton className="button light">I’m interested</EnquiryButton></div></div>
+    <div className="private-photo" data-reveal><Media name="private" alt="Lakeside villa and pool" />
+      <div className="private-photo-blur" aria-hidden="true"><Media name="private" /></div>
+      <span className="private-photo-divider" aria-hidden="true" />
+      <span className="private-photo-label private-photo-label-listings" aria-hidden="true">Listings</span>
+      <span className="private-photo-label private-photo-label-off-market" aria-hidden="true">Off-market</span>
+      <div className="photo-panel"><p className="eyebrow">Private enquiries</p><h3>Off-market</h3><p>For buyers and owners who prefer a discreet conversation.</p><EnquiryButton className="button light">I’m interested</EnquiryButton></div></div>
   </div></section>;
 }
 
@@ -54,7 +60,7 @@ function Footer() {
   return <footer className="footer"><div className="wrap">
     <div className="footer-grid"><div><Brand /><p>Personal guidance for your next property decision.</p></div>
       <div><h3>Properties</h3><a href="#properties">Featured properties</a><a href="#projects">New developments</a><a href="#off-market">Off-market</a></div>
-      <div><h3>Markets</h3>{markets.map(([country]) => <a key={country} href="#markets">{country}</a>)}</div>
+      <div><h3>Vancouver</h3><a href="#markets">Explore neighbourhoods</a></div>
       <div><h3>{site.name}</h3><a href="#about">About Sina</a><a href="#services">Services</a><EnquiryButton className="text-button">Contact</EnquiryButton></div>
     </div><div className="footer-end"><span>© {site.name}</span><a href="#top">Back to top</a></div>
   </div></footer>;
@@ -64,8 +70,8 @@ export default function Home() {
   return <div id="top"><Header /><Motion />
     <main>
       <Hero /><PrivateProperties />
-      <section id="markets" className="section markets"><div className="wrap"><div className="section-head" data-reveal><h2>Markets <strong>to explore</strong></h2><p>Get a feel for six different property markets.</p></div><MarketSelector /></div></section>
-      <section className="section" id="properties"><div className="wrap"><div className="section-head" data-reveal><h2>Featured <strong>properties</strong></h2><p>Illustrative homes and prices to help you compare your options.</p></div><PropertyCarousel /></div></section>
+      <section id="markets" className="section markets"><div className="wrap"><div className="section-head" data-reveal><h2>Markets <strong>to explore</strong></h2><p>Explore Vancouver’s 22 local areas and find a neighbourhood that fits.</p></div><VancouverMarket /></div></section>
+      <section className="section" id="properties"><div className="wrap"><div className="section-head" data-reveal><h2>Featured <strong>properties</strong></h2><p>Sample homes and prices, shown with illustrative photography.</p></div><PropertyCarousel /></div></section>
       <Services />
       <section className="section" id="projects"><div className="wrap"><div className="section-head" data-reveal><p className="eyebrow">New developments</p><h2>Tomorrow’s <strong>homes</strong></h2><p>Explore examples of new homes, from coastal communities to city residences.</p></div><DevelopmentCarousel /></div></section>
       <section className="section about" id="about"><div className="wrap" data-reveal><p className="eyebrow">About</p><h2>Meet <strong>{site.name}</strong></h2><p>Start with an honest conversation about the kind of home you want, what you’re comfortable spending and what you need to know before making an offer.</p><EnquiryButton className="button outline">Get in touch</EnquiryButton></div></section>
